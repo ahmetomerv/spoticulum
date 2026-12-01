@@ -16,4 +16,4 @@ npm run test:e2e
 ```
 
 The production bundle is emitted to `build`. Umami tracking is configured in
-`index.html`; no analytics environment variables are required.
+`src/index.tsx`; no analytics environment variables are required.

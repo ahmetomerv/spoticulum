@@ -13,6 +13,7 @@ import { spotifyApi } from "../../helpers/spotifyApi";
 import { SpotifyApiError } from "../../helpers/spotifyApi";
 import { getBestSpotifyImageUrl } from "../../helpers/spotifyImages";
 import { createCollectionArtworkPicker } from "../../helpers/collectionArtwork";
+import { trackEvent } from "../../platform/umami";
 import { Button, Header, Segment } from "semantic-ui-react";
 import type { RouterProps } from "../../types/navigation";
 import type {
@@ -215,6 +216,7 @@ class CollectionCanvas extends React.Component<
   };
 
   handleDownloadCollectionClick = () => {
+    void trackEvent("download_collection");
     if (this.state.canvas) {
       downloadCanvasImage(
         this.state.canvas,

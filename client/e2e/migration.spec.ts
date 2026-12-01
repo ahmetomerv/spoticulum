@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.route(/analytics\.ahmeto\.com|fonts\.googleapis\.com/, (route) => {
@@ -12,6 +12,33 @@ test.beforeEach(async ({ page }) => {
     }
     return route.fulfill({ status: 204, body: "" });
   });
+});
+
+async function captureUmamiEvents(page: Page) {
+  const events: string[] = [];
+  await page.exposeFunction("recordUmamiEvent", (event: string) => {
+    events.push(event);
+  });
+  await page.route("https://analytics.ahmeto.com/script.js", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: "window.umami = { track: window.recordUmamiEvent };",
+    }),
+  );
+  return events;
+}
+
+test("records a Spotify connect click and follows the login link", async ({
+  page,
+}) => {
+  const events = await captureUmamiEvents(page);
+  await page.route("**/api/login", (route) => route.fulfill({ body: "Login" }));
+  await page.goto("/");
+
+  await page.getByRole("link", { name: "Connect with Spotify" }).click();
+
+  await expect(page).toHaveURL("/api/login");
+  await expect.poll(() => events).toEqual(["connect_with_spotify"]);
 });
 
 test("home, popup, example modal, Escape, and legal deep link", async ({
@@ -72,6 +99,7 @@ for (const type of ["artists", "tracks"]) {
   test(`Spotify ${type} collection, PNG download and back navigation`, async ({
     page,
   }) => {
+    const events = await captureUmamiEvents(page);
     const errors: string[] = [];
     const offsets: number[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -204,6 +232,12 @@ for (const type of ["artists", "tracks"]) {
     await expect(
       page.getByRole("link", { name: "Connect with Spotify" }),
     ).toBeVisible();
+    await expect
+      .poll(() => events)
+      .toEqual([
+        type === "artists" ? "select_artists" : "select_albums",
+        "download_collection",
+      ]);
     expect(errors).toEqual([]);
   });
 }
@@ -465,7 +499,9 @@ test("missing artwork reuses available art and waits for the logo before downloa
   );
 
   try {
-    await page.goto("/collection?collection_request_type=artists");
+    await page.goto("/collection?collection_request_type=artists", {
+      waitUntil: "domcontentloaded",
+    });
     await logoRequested;
     await page.waitForTimeout(5000);
     await expect(
@@ -582,10 +618,10 @@ test("leaving during image loading stops old drawing and returning creates one c
   );
 
   try {
-    await page.goto("/");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Artists", exact: true }).click();
     await artworkRequested;
-    await page.goBack();
+    await page.goBack({ waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("button", { name: "Artists", exact: true }),
     ).toBeVisible();

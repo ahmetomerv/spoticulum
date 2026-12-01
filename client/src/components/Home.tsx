@@ -14,6 +14,7 @@ import {
 import Spinner from "./../Spinner";
 import MainLogo from "./MainLogo/MainLogo";
 import { updateDocumentTitle } from "../helpers/utils";
+import { trackEvent } from "../platform/umami";
 import { spotifyApi, SpotifyApiError } from "../helpers/spotifyApi";
 import { parseSpotifyProfile } from "../helpers/spotifyProfile";
 import type { CollectionRequestType, SpotifyProfile } from "../types/spotify";
@@ -97,10 +98,15 @@ function Home() {
       });
   };
 
+  const handleConnectClick = () => {
+    void trackEvent("connect_with_spotify");
+  };
+
   const handleTypeChange = (
     value: CollectionRequestType,
     profile: SpotifyProfile,
   ) => {
+    void trackEvent(value === "artists" ? "select_artists" : "select_albums");
     const queryParams = new URLSearchParams(window.location.search);
     queryParams.set("collection_request_type", value);
     navigate("/collection?" + queryParams.toString(), {
@@ -114,7 +120,11 @@ function Home() {
     return (
       <div>
         <p>{view.message}</p>
-        <a className="button primary-button" href="/api/login">
+        <a
+          className="button primary-button"
+          href="/api/login"
+          onClick={handleConnectClick}
+        >
           {view.linkLabel}
         </a>
       </div>
@@ -215,7 +225,11 @@ function Home() {
               />{" "}
               of your most-listened-to artists and albums.
             </div>
-            <a className="button primary-button" href="/api/login">
+            <a
+              className="button primary-button"
+              href="/api/login"
+              onClick={handleConnectClick}
+            >
               Connect with Spotify
             </a>
             <Divider className="footer-divider" />

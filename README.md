@@ -141,7 +141,12 @@ same ID is returned in the `X-Request-Id` response header. Successful health
 checks and static assets are omitted. Logs do not include request URLs, OAuth
 codes or state, cookies, Spotify tokens, or Spotify response bodies.
 
-Site usage is tracked with the Umami script configured in `client/index.html`.
+The client configures Umami in `client/src/index.tsx` and loads it through
+`client/src/platform/umami.ts`. Umami records pageviews and dedicated click
+events for Spotify sign-in, collection type selection, and downloads.
+Payloads contain only the website ID, a canonical public page URL, and an
+allowlisted event name for clicks. Umami can derive sessions from connection
+metadata such as the visitor's IP address and User-Agent.
 No analytics build-time environment variables are required.
 
 ## Security and Privacy Notes

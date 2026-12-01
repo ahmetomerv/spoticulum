@@ -256,9 +256,12 @@ class Legal extends React.Component<Record<string, never>> {
           <h2>Website analytics</h2>
           <p>
             Spoticulum uses Umami at analytics.ahmeto.com to understand website
-            usage. The tracking script loads when you visit the site. We do not
-            send your Spotify profile, listening data, or generated collections
-            to Umami.
+            usage. The tracking script loads when you visit the site and records
+            pageviews and clicks on Connect with Spotify, Albums, Artists, and
+            Download Collection. The analytics payload contains the website ID,
+            a public page URL, and the event name for clicks. Umami can use
+            connection details such as your IP address and browser user agent to
+            group visits into sessions.
           </p>
 
           <h2>Recipients and external services</h2>
